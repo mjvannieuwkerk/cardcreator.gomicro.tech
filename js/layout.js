@@ -13,12 +13,12 @@ export function defaultLayout() {
   return {
     cornerRadius: 3, // preview only
     index: { x: 2.4, y: 3.0, width: 6.4, rankSize: 6.2, suitSize: 4.4, gap: 0.9, symbolSize: 5.5 },
-    pipArea: { left: 12, right: 12, top: 12, bottom: 12, pipSize: 12, lockX: true, lockY: true },
-    // 2:3 matches a Nano Banana ratio. The insets are the outer bounds: as large as possible
-    // while the box stays clear of the corner indices (index inset + width + 0.5 mm = 9.3 mm).
-    artBox: { left: 9.3, right: 9.3, top: 3, bottom: 3, lockX: true, lockY: true, lockAspect: true, ratio: 2 / 3 },
+    pipArea: { left: 12, right: 12, top: 14, bottom: 14, pipSize: 12, lockX: true, lockY: true },
+    // 2:3 matches a Nano Banana ratio. With the ratio locked the insets are the outer bounds;
+    // the box is the largest 2:3 box inside them, centred (width-limited on all card sizes).
+    artBox: { left: 5, right: 5, top: 3, bottom: 3, lockX: true, lockY: true, lockAspect: true, ratio: 2 / 3 },
     // Number cards (2–10, suit art) can use their own box; `same` follows the picture-card box.
-    numberArtBox: { same: true, left: 9.3, right: 9.3, top: 3, bottom: 3, lockX: true, lockY: true, lockAspect: true, ratio: 2 / 3 },
+    numberArtBox: { same: true, left: 5, right: 5, top: 3, bottom: 3, lockX: true, lockY: true, lockAspect: true, ratio: 2 / 3 },
     pictureTitle: { show: false, height: 6, size: 3.4 },
     ruleTitle: { left: 5, right: 5, top: 5.5, height: 9, size: 5.2 },
     ruleText: { left: 5.5, right: 5.5, top: 17, bottom: 6, size: 3.3, lineHeight: 1.3, minSize: 1.6 },

@@ -292,13 +292,13 @@ function layoutSection() {
     h('ul', {},
       h('li', {}, h('b', {}, 'Picture cards'), ' (J, Q, K, A, Jokers, Tichu specials): the card art.'),
       h('li', {}, h('b', {}, 'Number cards 2–10'), ': the suit background behind the pips. By default this is the same box as the picture cards; untick "Same as picture cards" to give it its own.')),
-    p('By default both are ', h('b', {}, 'locked to 2:3'), ', an aspect ratio Nano Banana generates directly. So a generated image fits exactly, without cropping. With the lock on, the four insets are the ', h('i', {}, 'outer bounds'), ': the art box is the largest 2:3 box that fits inside them, centred. The default insets are as small as possible while keeping the box clear of the corner indices, which makes the box as large as possible.'),
+    p('By default both are ', h('b', {}, 'locked to 2:3'), ', an aspect ratio Nano Banana generates directly. So a generated image fits exactly, without cropping. With the lock on, the four insets are the ', h('i', {}, 'outer bounds'), ': the art box is the largest 2:3 box that fits inside them, centred. By default the side insets are 5 mm, so the box is wide and reaches between the corner indices; the top and bottom insets (3 mm) leave room for the full 2:3 height.'),
     p(`Current picture-card art box: ${mm(R.art)}${A.lockAspect ? ` (locked to ${ratioLabel(A.ratio)})` : ''}. Number cards: ${mm(R.numArt)}.`),
     h('div', { class: 'help-callout' }, 'Using images of another shape? Pick "Match an image…" in the art box section, or press "Match art box to this image" in the card editor (shown when the shapes differ). The box then takes the image\'s shape. Untick "Lock aspect ratio" to set all four insets freely.'),
     h('h3', {}, 'Suit backgrounds'),
     p('The suit background is drawn behind the pips of 2–10 at full strength (100%) by default. The AI prompts therefore ask for a light, calm, low-contrast image so the pips stay readable. If your background is busier, lower "Suit art opacity" in the Layout tab (or Images tab) to fade it.'),
     h('h3', {}, 'Pips'),
-    p('Pip size and the pip area insets (default 12 mm) set where the pips sit. Lock left/right and top/bottom to keep the pips centred. The pip area never enters the corner-index columns.'),
+    p('Pip size and the pip area insets (default 12 mm at the sides, 14 mm at top and bottom) set where the pips sit. Lock left/right and top/bottom to keep the pips centred. The pip area never enters the corner-index columns.'),
   ];
 }
 
