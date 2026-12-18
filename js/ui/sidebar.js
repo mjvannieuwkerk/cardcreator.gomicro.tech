@@ -11,7 +11,7 @@ import { usagesOf, removeAsset, assign, effectiveDpi, MIN_DPI } from '../images.
 import { cardName } from '../deck.js';
 import { pageSize } from '../render.js';
 import { exportPdf, exportSvgZip, pagePlan } from '../export.js';
-import { importFiles, applyPreset, setJokerCount, addCard, addRuleSet, lastImport } from '../actions.js';
+import { importFiles, applyPreset, setJokerCount, addCard, addRuleSet, lastImport, matchArtBox, assetRatio } from '../actions.js';
 import { slotControl, thumb } from './assetwidgets.js';
 import { warningsByCard } from './grid.js';
 import { openHelp } from './help.js';
@@ -183,6 +183,16 @@ function layoutTab() {
         }),
         ratioSel));
       extra.push(info);
+      // Images used in this box, to lock the box to one of their shapes.
+      const ids = new Set(group === 'artBox'
+        ? store.state.cards.filter((c) => c.art?.assetId && c.art.mode !== 'full').map((c) => c.art.assetId)
+        : Object.values(store.state.images.suitArt).filter(Boolean));
+      const imgs = [...ids].map((id) => store.state.assets[id]).filter((a) => a && assetRatio(a));
+      if (imgs.length) {
+        extra.push(selectInput([['', 'Match an image…'], ...imgs.map((a) => [a.id, `${a.name} (${ratioLabel(assetRatio(a))})`])], '', (id) => {
+          if (id && matchArtBox(group, id)) toast('Art box locked to the image\'s aspect ratio (Undo to go back)');
+        }));
+      }
       refreshArt();
       if (group === 'numberArtBox') {
         sameToggle = checkbox('Same as picture cards', L.numberArtBox.same, (v) => {

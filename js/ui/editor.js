@@ -1,13 +1,13 @@
 // Right-hand panel: large preview + editor for the selected card (or the back).
 
 import { store, update, subscribe, selectedCard } from '../store.js';
-import { h, field, textInput, selectInput, range, button, section, debounce } from './dom.js';
+import { h, field, textInput, selectInput, range, button, section, debounce, toast } from './dom.js';
 import { renderCard, renderBack, artBoxFor } from '../render.js';
 import { RANKS, typeForRank, cardName, hasArt } from '../deck.js';
 import { suitsFor } from '../suits.js';
-import { regions } from '../layout.js';
+import { regions, ratioLabel } from '../layout.js';
 import { effectiveDpi, MIN_DPI } from '../images.js';
-import { duplicateCard, deleteCard, moveCard } from '../actions.js';
+import { duplicateCard, deleteCard, moveCard, matchArtBox, assetRatio } from '../actions.js';
 import { slotControl } from './assetwidgets.js';
 import { warningsByCard } from './grid.js';
 
@@ -109,7 +109,8 @@ function renderForm() {
   if (c.type === 'number') {
     parts.push(section('Pips & suit art',
       h('p', { class: 'muted' }, `Shows ${c.rank} fixed-position pips. The suit art below is shared by all 2–10 cards of this suit.`),
-      slotControl({ label: `Suit art: ${suitsFor(p.deckType)[c.suit]?.label}`, get: () => p.images.suitArt[c.suit], set: (x, id) => { x.images.suitArt[c.suit] = id; } })));
+      slotControl({ label: `Suit art: ${suitsFor(p.deckType)[c.suit]?.label}`, get: () => p.images.suitArt[c.suit], set: (x, id) => { x.images.suitArt[c.suit] = id; } }),
+      shapeNote(p.assets[p.images.suitArt[c.suit]], regions(p).numArt, 'numberArtBox', 'all 2–10 cards')));
   }
 
   if (c.type === 'rule') {
@@ -163,6 +164,7 @@ function artSection(c) {
       set: (proj, id) => { const t = cardIn(proj); t.art = { assetId: id, zoom: 1, x: 0, y: 0, mode: t.art?.mode ?? 'box' }; },
     }),
     field('Placement', placement, full ? 'Fade size and colour: Layout tab → Corner fades' : null),
+    full ? null : shapeNote(a, box, 'artBox', 'all picture cards, Jokers and specials'),
     h('div', { class: 'button-row' }, button(`Use "${full ? 'Full card' : 'Art box'}" for all picture cards`, () => update((proj) => {
       for (const x of proj.cards) if (artTypes.has(x.type)) x.art.mode = c.art.mode ?? 'box';
     }, 'cards'), { class: 'small' })),
@@ -174,6 +176,20 @@ function artSection(c) {
       h('p', { class: 'muted small-text' }, 'Tip: drag the large preview to reposition, scroll on it to zoom.'),
       dpi !== null ? h('p', { class: dpi < MIN_DPI ? 'warn-text' : 'muted small-text' }, `${Math.round(dpi)} DPI at print size${dpi < MIN_DPI ? ` (below ${MIN_DPI})` : ''}`) : null)
       : h('p', { class: 'muted' }, 'A placeholder is printed until artwork is assigned.'));
+}
+
+// When an image's shape differs from its box, say so and offer to match the box to it.
+function shapeNote(asset, box, group, scope) {
+  const ir = assetRatio(asset);
+  if (!ir || !box.w || !box.h) return null;
+  const br = box.w / box.h;
+  if (Math.abs(ir / br - 1) < 0.02) return h('p', { class: 'muted small-text' }, `Image and art box have the same shape (${ratioLabel(ir)}).`);
+  return h('div', { class: 'shape-note' },
+    h('p', { class: 'small-text' }, `The image is ${ratioLabel(ir)}, the art box ${ratioLabel(br)}: part of the image is cropped.`),
+    button('Match art box to this image', () => {
+      matchArtBox(group, asset.id);
+      toast(`Art box locked to ${ratioLabel(ir)} for ${scope} (Layout tab; Undo to go back)`);
+    }, { class: 'small', title: `Locks the shared art box to the image's aspect ratio. Applies to ${scope}.` }));
 }
 
 function setRange(wrapper, v, fmt) {

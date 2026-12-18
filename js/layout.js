@@ -13,7 +13,7 @@ export function defaultLayout() {
   return {
     cornerRadius: 3, // preview only
     index: { x: 2.4, y: 3.0, width: 6.4, rankSize: 6.2, suitSize: 4.4, gap: 0.9, symbolSize: 5.5 },
-    pipArea: { left: 11.5, right: 11.5, top: 10, bottom: 10, pipSize: 8.5, lockX: true, lockY: true },
+    pipArea: { left: 12, right: 12, top: 12, bottom: 12, pipSize: 12, lockX: true, lockY: true },
     artBox: { left: 10.5, right: 10.5, top: 9, bottom: 9, lockX: true, lockY: true, lockAspect: false, ratio: 0.5 },
     // Number cards (2–10, suit art) can use their own box; `same` follows the picture-card box.
     numberArtBox: { same: true, left: 10.5, right: 10.5, top: 9, bottom: 9, lockX: true, lockY: true, lockAspect: false, ratio: 0.5 },

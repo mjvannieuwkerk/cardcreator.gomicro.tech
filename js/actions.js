@@ -198,6 +198,28 @@ export function addRuleSet(key) {
   return n;
 }
 
+// Shape of an image (width / height).
+export function assetRatio(asset) {
+  if (!asset) return null;
+  const [w, h] = asset.kind === 'svg' ? [asset.svg.viewBox[2], asset.svg.viewBox[3]] : [asset.width, asset.height];
+  return w > 0 && h > 0 ? w / h : null;
+}
+
+// Lock an art box ('artBox' = picture cards, 'numberArtBox' = 2–10) to an image's aspect
+// ratio, so the whole image shows without cropping. The insets become the outer bounds.
+export function matchArtBox(group, assetId) {
+  const ratio = assetRatio(store.state.assets[assetId]);
+  if (!ratio) return false;
+  update((p) => {
+    const L = p.layout;
+    if (group === 'numberArtBox' && L.numberArtBox.same) Object.assign(L.numberArtBox, structuredClone(L.artBox), { same: false });
+    Object.assign(L[group], { lockAspect: true, ratio: Math.round(ratio * 10000) / 10000 });
+    // Reset the crop of cards using this image so it shows whole.
+    for (const c of p.cards) if (c.art?.assetId === assetId) Object.assign(c.art, { zoom: 1, x: 0, y: 0 });
+  }, 'replace');
+  return true;
+}
+
 export function duplicateCard(id) {
   const src = store.state.cards.find((c) => c.id === id);
   if (!src) return;

@@ -244,3 +244,5 @@ table.names td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lp-thumb { flex: 0 0 auto; width: 54px; padding: 0; border: 2px solid transparent; border-radius: 5px; background: none; line-height: 0; }
 .lp-thumb svg { width: 100%; height: auto; display: block; border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
 .lp-thumb.active { border-color: var(--accent); }
+.shape-note { background: #fff6e5; border: 1px solid #f0d9a8; border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.shape-note p { margin: 0; }
