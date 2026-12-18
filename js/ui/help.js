@@ -7,11 +7,13 @@ import { suitsFor } from '../suits.js';
 import { importImageFile, assign } from '../images.js';
 import { download, fileBase } from '../export.js';
 import { thumb } from './assetwidgets.js';
+import { regions, ratioLabel } from '../layout.js';
 
 const SECTIONS = [
   ['start', 'Getting started'],
   ['names', 'Image file names'],
   ['ai', 'AI artwork (Nano Banana)'],
+  ['layout', 'Layout & art boxes'],
   ['print', 'Printing'],
   ['share', 'Sharing projects'],
   ['markup', 'Rule card text'],
@@ -58,7 +60,7 @@ function render() {
     onClick: () => { current = id; render(); content.scrollTop = 0; },
   }, label)));
   rows = [];
-  const build = { start: startSection, names: namesSection, ai: aiSection, print: printSection, share: shareSection, markup: markupSection }[current];
+  const build = { start: startSection, names: namesSection, ai: aiSection, layout: layoutSection, print: printSection, share: shareSection, markup: markupSection }[current];
   content.replaceChildren(...build());
 }
 
@@ -76,7 +78,7 @@ function startSection() {
       h('li', {}, h('b', {}, 'Choose a deck. '), 'In the Deck tab pick Tichu or Regular, the card size, and (Regular) the number of Jokers.'),
       h('li', {}, h('b', {}, 'Add artwork. '), 'Drop images anywhere on the window. Files named after the ', goto('names', 'file-name standard'), ' land on the right card automatically. Need artwork? Generate it with the ', goto('ai', 'AI prompt builder'), '.'),
       h('li', {}, h('b', {}, 'Fine-tune cards. '), 'Click a card to edit it: name, rank, suit, artwork crop, and placement (art box, or full card with corners that fade to white). Drag cards to reorder them.'),
-      h('li', {}, h('b', {}, 'Adjust the layout. '), 'The Layout tab changes margins, sizes and positions for every card at once. The Fonts tab loads Google Fonts by name.'),
+      h('li', {}, h('b', {}, 'Adjust the layout. '), 'The Layout tab changes margins, sizes and positions for every card at once (see ', goto('layout', 'Layout & art boxes'), '). The Fonts tab loads Google Fonts by name.'),
       h('li', {}, h('b', {}, 'Check and export. '), 'The Export tab lists warnings (low resolution, missing art, overflowing text). Export a print-ready PDF or an SVG ZIP.'),
       h('li', {}, h('b', {}, 'Save or share. '), h('b', {}, 'Export project'), ' saves everything in one ZIP that anyone can open with ', h('b', {}, 'Import project…'), '.')),
     h('div', { class: 'help-callout' }, 'Tip: the orange badge on a card shows its warnings. Hover over it, or open the Export tab for the full list.'),
@@ -276,6 +278,28 @@ async function copy(text, message) {
   } catch {
     toast('Copy failed: your browser blocked clipboard access', 'error');
   }
+}
+
+function layoutSection() {
+  const R = regions(store.state);
+  const A = store.state.layout.artBox;
+  const mm = (b) => `${b.w.toFixed(1)} × ${b.h.toFixed(1)} mm`;
+  return [
+    h('h2', {}, 'Layout & art boxes'),
+    p('Everything in the Layout tab applies to every card at once. While the tab is open, the middle area shows large sample cards (one row per suit) with coloured guides; the region you are editing is highlighted. Click a card in the strip below, or use ← / →, to see any card large.'),
+    h('h3', {}, 'Art boxes'),
+    p('The art box is where artwork goes. There are two:'),
+    h('ul', {},
+      h('li', {}, h('b', {}, 'Picture cards'), ' (J, Q, K, A, Jokers, Tichu specials): the card art.'),
+      h('li', {}, h('b', {}, 'Number cards 2–10'), ': the suit background behind the pips. By default this is the same box as the picture cards; untick "Same as picture cards" to give it its own.')),
+    p('By default both are ', h('b', {}, 'locked to 2:3'), ', an aspect ratio Nano Banana generates directly. So a generated image fits exactly, without cropping. With the lock on, the four insets are the ', h('i', {}, 'outer bounds'), ': the art box is the largest 2:3 box that fits inside them, centred. The default insets are as small as possible while keeping the box clear of the corner indices, which makes the box as large as possible.'),
+    p(`Current picture-card art box: ${mm(R.art)}${A.lockAspect ? ` (locked to ${ratioLabel(A.ratio)})` : ''}. Number cards: ${mm(R.numArt)}.`),
+    h('div', { class: 'help-callout' }, 'Using images of another shape? Pick "Match an image…" in the art box section, or press "Match art box to this image" in the card editor (shown when the shapes differ). The box then takes the image\'s shape. Untick "Lock aspect ratio" to set all four insets freely.'),
+    h('h3', {}, 'Suit backgrounds'),
+    p('The suit background is drawn behind the pips of 2–10 at full strength (100%) by default. The AI prompts therefore ask for a light, calm, low-contrast image so the pips stay readable. If your background is busier, lower "Suit art opacity" in the Layout tab (or Images tab) to fade it.'),
+    h('h3', {}, 'Pips'),
+    p('Pip size and the pip area insets (default 12 mm) set where the pips sit. Lock left/right and top/bottom to keep the pips centred. The pip area never enters the corner-index columns.'),
+  ];
 }
 
 function printSection() {

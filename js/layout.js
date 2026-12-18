@@ -14,14 +14,16 @@ export function defaultLayout() {
     cornerRadius: 3, // preview only
     index: { x: 2.4, y: 3.0, width: 6.4, rankSize: 6.2, suitSize: 4.4, gap: 0.9, symbolSize: 5.5 },
     pipArea: { left: 12, right: 12, top: 12, bottom: 12, pipSize: 12, lockX: true, lockY: true },
-    artBox: { left: 10.5, right: 10.5, top: 9, bottom: 9, lockX: true, lockY: true, lockAspect: false, ratio: 0.5 },
+    // 2:3 matches a Nano Banana ratio. The insets are the outer bounds: as large as possible
+    // while the box stays clear of the corner indices (index inset + width + 0.5 mm = 9.3 mm).
+    artBox: { left: 9.3, right: 9.3, top: 3, bottom: 3, lockX: true, lockY: true, lockAspect: true, ratio: 2 / 3 },
     // Number cards (2–10, suit art) can use their own box; `same` follows the picture-card box.
-    numberArtBox: { same: true, left: 10.5, right: 10.5, top: 9, bottom: 9, lockX: true, lockY: true, lockAspect: false, ratio: 0.5 },
+    numberArtBox: { same: true, left: 9.3, right: 9.3, top: 3, bottom: 3, lockX: true, lockY: true, lockAspect: true, ratio: 2 / 3 },
     pictureTitle: { show: false, height: 6, size: 3.4 },
     ruleTitle: { left: 5, right: 5, top: 5.5, height: 9, size: 5.2 },
     ruleText: { left: 5.5, right: 5.5, top: 17, bottom: 6, size: 3.3, lineHeight: 1.3, minSize: 1.6 },
     cornerFade: { padding: 1.5, distance: 7, color: '#ffffff' },
-    suitArtOpacity: 0.35,
+    suitArtOpacity: 1,
   };
 }
 
