@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Creator</title>
+  <link rel="stylesheet" href="css/app.css">
+  <!-- Vendored libraries (UMD globals): jsPDF, svg2pdf.js (needs jsPDF first), opentype.js, JSZip -->
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="vendor/svg2pdf.umd.min.js"></script>
+  <script src="vendor/opentype.min.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body class="loading">
+  <header class="topbar">
+    <div class="brand">Card Creator</div>
+    <div class="topbar-group">
+      <button type="button" id="btn-new">New</button>
+      <select id="new-type" aria-label="Preset for a new project" title="Preset used by New">
+        <option value="tichu">Tichu deck</option>
+        <option value="regular">Regular deck</option>
+      </select>
+      <button type="button" id="btn-open" title="Open a .cardproject.zip (or an older .json save)">Import project…</button>
+      <input type="file" id="open-input" accept=".zip,.json,application/zip,application/json" hidden>
+      <button type="button" id="btn-save" title="Download the whole project (settings, cards, images, fonts) as one ZIP to keep or share">Export project</button>
+    </div>
+    <div class="topbar-group" id="history-group"></div>
+    <div class="topbar-group right">
+      <button type="button" id="btn-help">Help</button>
+      <button type="button" id="btn-svg">Export SVG (ZIP)</button>
+      <button type="button" id="btn-pdf" class="primary">Export PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside id="sidebar" class="sidebar" aria-label="Settings"></aside>
+    <section class="preview" aria-label="Card preview">
+      <div class="preview-toolbar">
+        <label class="zoom">Size <input type="range" id="zoom" min="90" max="320" value="150"></label>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="layout-preview" class="layout-preview" hidden></div>
+    </section>
+    <aside id="editor" class="editor" aria-label="Card editor"></aside>
+  </main>
+
+  <footer id="status" class="status"></footer>
+  <div id="drop-overlay" class="drop-overlay" hidden><div>Drop images, fonts (TTF/OTF) or a project (.zip / .json)</div></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+    // If a script failed to load, the app never starts: say so instead of showing an empty page.
+    setTimeout(function () {
+      if (!document.body.classList.contains('loading')) return;
+      var g = document.getElementById('grid');
+      if (g && !g.children.length) g.innerHTML = '<p class="fatal">The app did not finish loading (a file failed to download). Reload the page. If this keeps happening, start the app with <code>python3 serve.py</code>.</p>';
+    }, 8000);
+  </script>
+</body>
+</html>
