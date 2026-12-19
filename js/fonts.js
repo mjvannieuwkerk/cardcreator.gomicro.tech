@@ -16,12 +16,26 @@ export const ROLES = {
   index: { label: 'Corner indices', variants: 'single' },
   body: { label: 'Body text (rule cards)', variants: 'all' },
 };
-export const SUGGESTED_FAMILIES = [
-  'Lora', 'Cinzel', 'Playfair Display', 'EB Garamond', 'Cormorant Garamond', 'Libre Baskerville',
-  'Merriweather', 'Roboto', 'Roboto Slab', 'Open Sans', 'Lato', 'Montserrat', 'Oswald', 'Raleway',
-  'Source Serif 4', 'Crimson Text', 'Noto Serif', 'Bebas Neue', 'Abril Fatface', 'Uncial Antiqua',
-  'MedievalSharp', 'IM Fell English', 'Alegreya', 'Spectral', 'Bitter', 'Arvo',
-];
+// Google Fonts offered in the font picker, by category. Any other Google Fonts
+// family can still be typed by name.
+export const FONT_CATALOG = {
+  Serif: ['Lora', 'Playfair Display', 'EB Garamond', 'Cormorant Garamond', 'Libre Baskerville', 'Merriweather',
+    'Source Serif 4', 'Crimson Text', 'Noto Serif', 'Alegreya', 'Spectral', 'Vollkorn', 'Cardo', 'Old Standard TT',
+    'Bitter', 'Arvo', 'Roboto Slab', 'Zilla Slab'],
+  'Sans serif': ['Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Inter', 'Nunito', 'Raleway', 'Work Sans',
+    'Josefin Sans', 'Fira Sans', 'Oswald', 'Barlow Condensed'],
+  Display: ['Cinzel', 'Cinzel Decorative', 'Marcellus', 'Bebas Neue', 'Abril Fatface', 'Alfa Slab One', 'Righteous',
+    'Uncial Antiqua', 'MedievalSharp', 'IM Fell English', 'Pirata One', 'Almendra', 'Metamorphous',
+    'Grenze Gotisch', 'UnifrakturMaguntia', 'Bungee', 'Luckiest Guy'],
+  Script: ['Dancing Script', 'Great Vibes', 'Lobster', 'Pacifico', 'Satisfy', 'Caveat', 'Kalam'],
+};
+export const SUGGESTED_FAMILIES = Object.values(FONT_CATALOG).flat();
+
+export function familyCategory(family) {
+  const f = family.toLowerCase();
+  for (const [cat, list] of Object.entries(FONT_CATALOG)) if (list.some((x) => x.toLowerCase() === f)) return cat;
+  return null;
+}
 
 const registry = new Map(); // key -> { family, weight, style, font, bytes, source }
 const key = (family, weight, style) => `${family.toLowerCase()}|${weight}|${style}`;
@@ -119,6 +133,17 @@ export function listFamilies() {
   const set = new Set(SUGGESTED_FAMILIES);
   for (const e of registry.values()) set.add(e.family);
   return [...set].sort((a, b) => a.localeCompare(b));
+}
+
+// Bytes of a loaded variant (regular preferred), for previewing it in the UI.
+export function familyBytes(family) {
+  const f = family.toLowerCase();
+  let best = null;
+  for (const e of registry.values()) {
+    if (e.family.toLowerCase() !== f) continue;
+    if (!best || (e.weight === 400 && e.style === 'normal')) best = e;
+  }
+  return best?.bytes ?? null;
 }
 
 export function familySource(family) {

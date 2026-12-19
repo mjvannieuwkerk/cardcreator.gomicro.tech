@@ -6,7 +6,8 @@ import { CARD_SIZES, LAYOUT_FIELDS, LINKED_INSETS, ART_RATIOS, regions, ratioLab
 import { showLayoutPreview } from './layoutpreview.js';
 import { emit } from '../store.js';
 import { TICHU_SUITS, FRENCH_SUITS, suitsFor } from '../suits.js';
-import { ROLES, listFamilies, ensureFamily, variantsForRole, familySource, roleFont, advance, textPathData } from '../fonts.js';
+import { fontPicker } from './fontpicker.js';
+import { ROLES, ensureFamily, variantsForRole, familySource, roleFont, advance, textPathData } from '../fonts.js';
 import { usagesOf, removeAsset, assign, effectiveDpi, MIN_DPI } from '../images.js';
 import { cardName } from '../deck.js';
 import { pageSize } from '../render.js';
@@ -263,15 +264,12 @@ const fontStatus = {};
 
 function fontsTab() {
   const p = store.state;
-  const listId = 'font-families';
-  const datalist = h('datalist', { id: listId }, listFamilies().map((f) => h('option', { value: f })));
   const rows = Object.entries(ROLES).map(([role, info]) => {
     const cfg = p.fonts[role];
-    const nameInput = h('input', { type: 'text', value: cfg.family, list: listId, spellcheck: false });
     const status = h('span', { class: `field-hint ${fontStatus[role]?.error ? 'error' : ''}` },
       fontStatus[role]?.text ?? describeSource(cfg.family));
-    const load = async () => {
-      const family = nameInput.value.trim();
+    const load = async (family) => {
+      family = family.trim();
       if (!family) return;
       status.textContent = `Loading ${family}…`;
       status.classList.remove('error');
@@ -285,7 +283,7 @@ function fontsTab() {
         status.classList.add('error');
       }
     };
-    nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') load(); });
+    const picker = fontPicker(cfg.family, load);
     const weight = info.variants === 'single'
       ? selectInput([['400', 'Regular'], ['700', 'Bold']], String(cfg.weight ?? 400), async (v) => {
         const w = parseInt(v, 10);
@@ -296,13 +294,12 @@ function fontsTab() {
       })
       : h('span', { class: 'muted small-text' }, 'regular, bold, italic');
     return section(info.label,
-      h('div', { class: 'font-row' }, nameInput, weight, button('Load', load)),
+      h('div', { class: 'font-row' }, picker, weight),
       status,
       fontSample(p, role));
   });
   return [
-    datalist,
-    h('p', { class: 'muted intro' }, 'Type any Google Fonts family name and press Load. TTFs are fetched through the Fontsource CDN (Latin subset). All text is converted to vector outlines, so SVG and PDF look identical everywhere.'),
+    h('p', { class: 'muted intro' }, 'Pick a font from the list (each name is shown in its own typeface) or type any Google Fonts family name and press Enter. TTFs are fetched through the Fontsource CDN (Latin subset). All text is converted to vector outlines, so SVG and PDF look identical everywhere.'),
     ...rows,
     section('Upload font files',
       h('p', { class: 'muted' }, 'If a font won\'t load by name (or you need other scripts), upload its TTF/OTF files. They appear under their family name; upload separate files for bold and italic.'),

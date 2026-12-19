@@ -82,7 +82,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .range { display: flex; align-items: center; gap: 8px; }
 .range input { flex: 1; }
 .range output { font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; font-size: 12.5px; color: var(--muted); }
-.font-row { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; }
+.font-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
 .font-row select { width: auto; }
 .notice { background: #fff6e8; border: 1px solid #f0d6ad; border-radius: 6px; padding: 8px; font-size: 12.5px; }
 .help summary { cursor: pointer; font-size: 13px; color: var(--accent); }
@@ -250,3 +250,24 @@ table.names td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lp-thumb.active { border-color: var(--accent); }
 .shape-note { background: #fff6e5; border: 1px solid #f0d9a8; border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .shape-note p { margin: 0; }
+
+/* Font picker */
+.fp { position: relative; display: flex; min-width: 0; }
+.fp-input { flex: 1; min-width: 0; font-size: 15px; padding-right: 26px; }
+.fp-toggle { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 6px; }
+.fp-list {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; min-width: 240px; z-index: 40; max-height: 340px; overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 32px rgba(0,0,0,0.18); padding: 4px 0;
+}
+.fp-list[hidden] { display: none; }
+.fp-group { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 8px 12px 3px; }
+.fp-item { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 12px; cursor: pointer; }
+.fp-item.active { background: #eef4f1; }
+.fp-item.current .fp-name { color: var(--accent); }
+.fp-item.current::after { content: '✓'; color: var(--accent); font-size: 12px; }
+.fp-name { font-size: 20px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fp-pending { opacity: 0.35; }
+.fp-missing { color: var(--muted); font-style: italic; }
+.fp-tag { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.fp-custom { border-top: 1px solid var(--line); margin-top: 4px; }
+.fp-empty { padding: 8px 12px; color: var(--muted); font-size: 13px; }
