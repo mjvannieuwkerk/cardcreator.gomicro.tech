@@ -12,7 +12,7 @@ export const CARD_SIZES = {
 export function defaultLayout() {
   return {
     cornerRadius: 3, // preview only
-    index: { x: 2.4, y: 3.0, width: 6.4, rankSize: 6.2, suitSize: 6, gap: 0.9, symbolSize: 8 },
+    index: { x: 2.4, y: 3.0, width: 6.4, rankSize: 6.2, suitSize: 6, gap: 0.9, symbolSize: 7 },
     pipArea: { left: 12, right: 12, top: 14, bottom: 14, pipSize: 12, lockX: true, lockY: true },
     // 2:3 matches a Nano Banana ratio. With the ratio locked the insets are the outer bounds;
     // the box is the largest 2:3 box inside them, centred (width-limited on all card sizes).

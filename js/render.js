@@ -18,7 +18,10 @@ const f = (n) => (Math.round(n * 1000) / 1000).toString();
 
 // idPrefix keeps element ids unique when several cards are inline in one page
 // (the preview grid); a stable prefix also makes identical renders identical strings.
-function makeCtx(project, mode, idPrefix) {
+// images (export only): Map asset id -> data URL that replaces the original
+// (resampled to the export DPI). onImage(asset, wMm, hMm) reports every raster
+// placement, so the exporter can work out the print size of each image.
+function makeCtx(project, mode, idPrefix, { images = null, onImage = null } = {}) {
   const R = regions(project);
   const prefix = idPrefix ?? `r${(++renderCounter).toString(36)}`;
   let n = 0;
@@ -32,7 +35,8 @@ function makeCtx(project, mode, idPrefix) {
     defs: [],
     warnings: [],
     id: (s) => `${prefix}${s}${(++n).toString(36)}`,
-    href: (asset) => (mode === 'preview' ? previewUrl(asset) : asset.dataUrl),
+    href: (asset) => (mode === 'preview' ? previewUrl(asset) : images?.get(asset.id) ?? asset.dataUrl),
+    onImage,
   };
 }
 
@@ -92,6 +96,7 @@ function placeAsset(ctx, a, x, y, w, h, tint = null) {
     const inst = svgInstance(a, ctx.id('s'), tint);
     return `<svg x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" viewBox="${a.svg.viewBox.join(' ')}" preserveAspectRatio="none" overflow="hidden" ${inst.attrs}>${inst.inner}</svg>`;
   }
+  ctx.onImage?.(a, w, h);
   return `<image x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" preserveAspectRatio="none" xlink:href="${ctx.href(a)}"/>`;
 }
 
@@ -310,8 +315,8 @@ function ruleCard(ctx, card) {
 
 // --- Public API -------------------------------------------------------------
 
-export function renderCard(project, card, { mode = 'preview', cropMarks = false, idPrefix } = {}) {
-  const ctx = makeCtx(project, mode, idPrefix);
+export function renderCard(project, card, { mode = 'preview', cropMarks = false, idPrefix, images, onImage } = {}) {
+  const ctx = makeCtx(project, mode, idPrefix, { images, onImage });
   let body = background(ctx);
   switch (card.type) {
     case 'number': body += numberCard(ctx, card); break;
@@ -325,8 +330,8 @@ export function renderCard(project, card, { mode = 'preview', cropMarks = false,
   return { svg: wrap(ctx, body, { cropMarks }), warnings: ctx.warnings, info: ctx.info ?? null };
 }
 
-export function renderBack(project, { mode = 'preview', cropMarks = false, idPrefix } = {}) {
-  const ctx = makeCtx(project, mode, idPrefix);
+export function renderBack(project, { mode = 'preview', cropMarks = false, idPrefix, images, onImage } = {}) {
+  const ctx = makeCtx(project, mode, idPrefix, { images, onImage });
   const { W, H, b } = ctx;
   const box = { x: -b, y: -b, w: W + 2 * b, h: H + 2 * b };
   const a = asset(ctx, project.images.back);

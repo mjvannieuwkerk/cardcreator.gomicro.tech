@@ -11,7 +11,7 @@ import { ROLES, ensureFamily, variantsForRole, familySource, roleFont, advance, 
 import { usagesOf, removeAsset, assign, effectiveDpi, MIN_DPI } from '../images.js';
 import { cardName } from '../deck.js';
 import { pageSize } from '../render.js';
-import { exportPdf, exportSvgZip, pagePlan } from '../export.js';
+import { exportPdf, exportSvgZip, pagePlan, DPI_OPTIONS, exportDpi } from '../export.js';
 import { importFiles, applyPreset, setJokerCount, addCard, addRuleSet, lastImport, matchArtBox, assetRatio } from '../actions.js';
 import { slotControl, thumb } from './assetwidgets.js';
 import { warningsByCard } from './grid.js';
@@ -452,7 +452,7 @@ function exportTab() {
     btns.forEach((x) => { x.disabled = true; });
     status.hidden = false;
     try {
-      await fn(store.state, (i, n) => { status.textContent = `${label}: ${i} / ${n}`; });
+      await fn(store.state, (i, n, msg) => { status.textContent = `${label}: ${msg ?? `${i} / ${n}`}`; });
       status.textContent = `${label}: done`;
     } catch (err) {
       console.error(err);
@@ -472,6 +472,9 @@ function exportTab() {
         ['frontsThenBack', 'All fronts, then one back page'],
         ['interleaved', 'Each front followed by a back (duplex)'],
       ], p.export.pageOrder, (v) => update((x) => { x.export.pageOrder = v; }, 'assets'))),
+      field('Image resolution', selectInput(DPI_OPTIONS.map(([v, l]) => [String(v), l]), String(exportDpi(p)),
+        (v) => update((x) => { x.export.dpi = parseInt(v, 10); })),
+      'Photos and other raster images are scaled down to this resolution at the size they print, which keeps files small. Images that are already lower are never upscaled. Text, pips and SVG artwork are vector and always sharp.'),
       h('p', { class: 'muted' }, `Page size ${ps.w} × ${ps.h} mm · ${plan.length} pages`)),
     section('Export',
       h('div', { class: 'button-row' },

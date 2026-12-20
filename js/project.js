@@ -34,7 +34,7 @@ export function defaultSettings(deckType) {
       tintSymbols: true,
     },
     style: { frontColor: '#ffffff', backColor: '#1d3557', titleColor: '#1f1f1f', textColor: '#1f1f1f' },
-    export: { bleed: 3, cropMarks: true, pageOrder: 'frontsThenBack' },
+    export: { bleed: 3, cropMarks: true, pageOrder: 'frontsThenBack', dpi: 300 },
     images: { frontBg: null, back: null, suitArt: emptySlots(suits), suitSymbol: emptySlots(suits) },
     prompts: defaultPrompts(),
     assets: {},
