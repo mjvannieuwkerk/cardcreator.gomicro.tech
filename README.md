@@ -3,6 +3,8 @@
 A browser-based playing-card generator that exports print-ready **PDF** (one card per page) and **SVG** (ZIP).
 It's a static web app (HTML, CSS, JavaScript ES modules) with no backend and no build step.
 
+**Live app:** <https://cardcreator.gomicro.tech/> (hosted on GitHub Pages)
+
 ## Run it locally
 
 ES modules and font loading need http, so a `file://` page won't work. From this folder:
